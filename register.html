@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Event Registration | Thinkers Hub</title>
+  <title>Event Registration</title>
   
   <!-- Open Graph / Social Sharing Meta Tags -->
-  <meta property="og:title" content="Event Registration | Thinkers Hub" />
-  <meta property="og:description" content="Reserve your spot for upcoming Thinkers Hub live learning sessions." />
+  <meta property="og:title" content="Event Registration" />
+  <meta property="og:description" content="Reserve your spot for upcoming live learning sessions." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Event Registration | Thinkers Hub" />
-  <meta name="twitter:description" content="Reserve your spot for upcoming Thinkers Hub live learning sessions." />
+  <meta name="twitter:title" content="Event Registration" />
+  <meta name="twitter:description" content="Reserve your spot for upcoming live learning sessions." />
 
   <!-- Google Fonts & Lucide Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,7 +123,7 @@
       background-color: #ffffff;
       border-bottom: 1px solid var(--border);
       overflow: hidden;
-      display: none; 
+      display: none;
     }
 
     .hero-image {
@@ -232,19 +232,31 @@
       flex-shrink: 0;
     }
 
-    .organizer-by { 
-      font-size: 12px; 
-      color: var(--text-muted); 
-      font-weight: 500; 
-      line-height: 1.25; 
+    .organizer-by {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.25;
       display: flex;
       flex-direction: column;
     }
 
-    .organizer-name { 
+    .organizer-name {
       font-size: 14px;
-      font-weight: 700; 
-      color: var(--brand-navy); 
+      font-weight: 700;
+      color: var(--brand-navy);
+    }
+
+    .organizer-link {
+      color: var(--brand-navy);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--steel-blue);
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .organizer-link:hover {
+      color: var(--steel-blue);
+      border-bottom-style: solid;
     }
 
     /* Right-Aligned Learners Button */
@@ -271,7 +283,7 @@
     }
 
     .learners-dropdown summary::-webkit-details-marker { display: none; }
-    
+
     .learners-dropdown summary::after {
       content: '▾';
       font-size: 10px;
@@ -426,17 +438,17 @@
       border-radius: 6px;
       margin-bottom: 12px;
     }
-    
-    .submit-btn { 
-      width: 100%; 
-      background-color: var(--steel-blue); 
-      color: white; 
-      border: none; 
-      padding: 12px; 
-      border-radius: 8px; 
-      font-weight: 700; 
-      cursor: pointer; 
-      margin-top: 10px; 
+
+    .submit-btn {
+      width: 100%;
+      background-color: var(--steel-blue);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
       transition: background-color 0.2s;
     }
     .submit-btn:hover:not(:disabled) { background-color: var(--steel-blue-hover); }
@@ -538,9 +550,9 @@
 
     <!-- Top Bar -->
     <header class="top-bar">
-      <a href="https://www.thinkingskill.in" class="back-btn">
+      <a href="https://www.thinkingskill.in" class="back-btn" id="backLink">
         <i data-lucide="arrow-left" size="18"></i>
-        <span>Back to Thinkers Hub</span>
+        <span id="backLabel">Back</span>
       </a>
 
       <div class="action-icons">
@@ -552,12 +564,12 @@
 
     <!-- Scrollable Content -->
     <div class="content-scroll">
-      
+
       <!-- Full Edge-to-Edge Hero Banner -->
       <div class="hero-banner-wrapper" id="heroCard">
-        <img 
+        <img
           id="heroBanner"
-          alt="Course Banner" 
+          alt="Course Banner"
           class="hero-image"
           onerror="document.getElementById('heroCard').style.display='none';"
         />
@@ -577,40 +589,40 @@
               <span id="eventDateTime"></span>
             </div>
 
-            <!-- Facilitator & Contact WhatsApp Row -->
+            <!-- Dynamic Facilitator Title & Name + WhatsApp Row -->
             <div class="meta-item" id="facilitatorItem" style="display: none;">
               <i data-lucide="user" size="18"></i>
               <div style="display: flex; align-items: center; flex-wrap: wrap;">
                 <span id="facilitatorName"></span>
-                <a href="#" id="facilitatorWALink" target="_blank" class="wa-btn">
+                <a href="#" id="facilitatorWALink" target="_blank" rel="noopener noreferrer" class="wa-btn">
                   💬 WhatsApp
                 </a>
               </div>
             </div>
           </div>
 
-          <!-- Organizer Card with Two-Line Organizer Text & Learners Button -->
+          <!-- Organizer Card with Dynamic Organization Name & Email Link -->
           <div class="organizer-card">
             <div class="organizer-header">
               <div class="organizer-left">
-                <img 
+                <img
                   id="organizerLogo"
-                  src="https://lh3.googleusercontent.com/d/1IBGBjphVdRvG1VkRRVxAXC4WrBj6egAg" 
-                  alt="Thinkers Hub Logo" 
+                  src="https://lh3.googleusercontent.com/d/1IBGBjphVdRvG1VkRRVxAXC4WrBj6egAg"
+                  alt="Organizer Logo"
                   class="organizer-logo"
                 />
                 <div class="organizer-by">
                   <span>Organized by</span>
-                  <span class="organizer-name">Thinkers Hub</span>
+                  <span class="organizer-name" id="organizerNameContainer">Organizer</span>
                 </div>
               </div>
-              
+
               <!-- Right-Aligned Dropdown Combo Box -->
               <details class="learners-dropdown" id="learnersDropdown">
                 <summary id="learnersCount">Learners (0)</summary>
               </details>
             </div>
-            
+
             <ul class="dropdown-learners-list" id="dropdownLearnersContainer" style="display: none;"></ul>
           </div>
 
@@ -629,11 +641,11 @@
     <!-- Bottom Reservation Bar -->
     <footer class="bottom-bar">
       <div class="batch-input-wrapper">
-        <input 
-          type="text" 
-          id="batchCodeInput" 
-          class="batch-input" 
-          placeholder="Enter Batch Code" 
+        <input
+          type="text"
+          id="batchCodeInput"
+          class="batch-input"
+          placeholder="Enter Batch Code"
           autocomplete="off"
           spellcheck="false"
         />
@@ -656,23 +668,23 @@
 
           <div class="form-group">
             <label class="form-label" for="nameInput">Full Name</label>
-            <input 
-              type="text" 
-              id="nameInput" 
-              class="form-input" 
-              placeholder="Learner Name" 
-              required 
+            <input
+              type="text"
+              id="nameInput"
+              class="form-input"
+              placeholder="Learner Name"
+              required
             />
           </div>
 
           <div class="form-group">
             <label class="form-label" for="emailInput">Email Address</label>
-            <input 
-              type="email" 
-              id="emailInput" 
-              class="form-input" 
-              placeholder="Learner Email" 
-              required 
+            <input
+              type="email"
+              id="emailInput"
+              class="form-input"
+              placeholder="Learner Email"
+              required
             />
           </div>
 
@@ -712,11 +724,101 @@
     const learnersDropdown = document.getElementById('learnersDropdown');
     const ackModalOverlay = document.getElementById('ackModalOverlay');
     const ackOkBtn = document.getElementById('ackOkBtn');
+    const organizerNameContainer = document.getElementById('organizerNameContainer');
 
     // Replace with your deployed Google Apps Script Web App (/exec) URL
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwqUDRDDqLI2ChIaSHsJEsAdU6oBOIFiyafuxdCjcT-5lZBW3Dog-o73IMypN_kj6hzVw/exec";
 
     let dropdownListenerAttached = false;
+
+    function cleanVal(val) {
+      if (val === undefined || val === null) return "";
+      const str = String(val).trim();
+      return (str === "-" || str.toLowerCase() === "undefined" || str.toLowerCase() === "null") ? "" : str;
+    }
+
+    /**
+     * Normalizes a course record from either camelCase or exact Sheet column names,
+     * then selects ONLY the 1st matching row where Status === "Active".
+     */
+    function normalizeCourseRow(raw) {
+      if (!raw || typeof raw !== "object") return null;
+
+      const batchCode = cleanVal(raw.batchCode || raw["Batch Code"]);
+      const title = cleanVal(raw.title || raw.courseTitle || raw["Course Title"]);
+      const organizedBy = cleanVal(raw.organizedBy || raw["Organized By"]);
+      const organizerEmail = cleanVal(raw.organizerEmail || raw["Organizer Email"]);
+      const date = cleanVal(raw.date || raw["Date"]);
+      const time = cleanVal(raw.time || raw["Time"]);
+      const meetLink = cleanVal(raw.meetLink || raw["Meet Link"]);
+      const hasOnlineLink = Boolean(raw.hasOnlineLink || meetLink);
+      const facilitatorTitle = cleanVal(raw.facilitatorTitle || raw["Facilitator Title"]) || "Facilitator";
+      const facilitator = cleanVal(raw.facilitator || raw.facilitatorName || raw["Facilitator Name"]);
+      const whatsapp = cleanVal(raw.whatsapp || raw.facilitatorWhatsApp || raw["Facilitator WhatsApp"]).replace(/[^\d]/g, "");
+      const overview = cleanVal(raw.overview || raw["Overview"]);
+      const imageId = cleanVal(raw.imageId || raw.courseImageId || raw["Course Image ID"]);
+      const logoId = cleanVal(raw.logoId || raw.logoImageId || raw["Logo Image ID"]);
+      const facilitatorUrl = cleanVal(raw.facilitatorUrl || raw.facilitatorProfileUrl || raw["Facilitator Profile URL"]);
+      const status = cleanVal(raw.status || raw["Status"]);
+
+      return {
+        batchCode,
+        title,
+        organizedBy,
+        organizerEmail,
+        date,
+        time,
+        meetLink,
+        hasOnlineLink,
+        facilitatorTitle,
+        facilitator,
+        whatsapp,
+        overview,
+        imageId,
+        logoId,
+        facilitatorUrl,
+        status
+      };
+    }
+
+    function pickFirstActiveCourse(data) {
+      const candidates = [];
+
+      if (Array.isArray(data.courses)) candidates.push(...data.courses);
+      if (Array.isArray(data.rows)) candidates.push(...data.rows);
+      if (Array.isArray(data.data)) candidates.push(...data.data);
+      if (data.course && typeof data.course === "object") {
+        if (Array.isArray(data.course)) {
+          candidates.push(...data.course);
+        } else {
+          candidates.push(data.course);
+        }
+      }
+
+      const normalized = candidates.map(normalizeCourseRow).filter(Boolean);
+
+      // Pick ONLY the 1st row where Status === "Active" (case-insensitive)
+      return normalized.find(row => row.status.toLowerCase() === "active") || null;
+    }
+
+    function renderOrganizer(organizedBy, organizerEmail) {
+      const displayOrg = organizedBy || "Organizer";
+      organizerNameContainer.innerHTML = "";
+
+      if (organizerEmail) {
+        const anchor = document.createElement("a");
+        anchor.href = `mailto:${encodeURIComponent(organizerEmail)}`;
+        anchor.className = "organizer-link";
+        anchor.title = `Email ${displayOrg} (${organizerEmail})`;
+        anchor.textContent = displayOrg;
+        organizerNameContainer.appendChild(anchor);
+      } else {
+        organizerNameContainer.textContent = displayOrg;
+      }
+
+      document.title = organizedBy ? `Event Registration | ${organizedBy}` : "Event Registration";
+      document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
+    }
 
     async function loadPageData() {
       try {
@@ -724,82 +826,115 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
-        if (data.status !== "ok" || !data.course) {
-          throw new Error("Course data missing from Apps Script response.");
+        const c = pickFirstActiveCourse(data);
+
+        if (!c) {
+          document.getElementById("courseTitle").textContent = "No active course available";
+          heroCard.style.display = "none";
+          return;
         }
 
-        const c = data.course;
+        // 1. Course Title
+        document.getElementById("courseTitle").textContent = c.title || "Untitled Course";
 
-        // 1. Populate Safe Course Details
-        document.getElementById("courseTitle").textContent = c.title;
-
+        // 2. Date & Time
         if (c.date || c.time) {
           document.getElementById("eventDateTime").textContent =
             `${c.date} ${c.time ? "• " + c.time : ""}`.trim();
           document.getElementById("dateTimeItem").style.display = "flex";
+        } else {
+          document.getElementById("dateTimeItem").style.display = "none";
         }
 
+        // 3. Online / Location
         if (c.hasOnlineLink) {
           document.getElementById("eventLink").textContent = "Online";
           document.getElementById("locationItem").style.display = "flex";
+        } else {
+          document.getElementById("locationItem").style.display = "none";
         }
 
-        if (c.facilitator && c.facilitator !== "-") {
+        // 4. Facilitator Title + Facilitator Name + WhatsApp
+        if (c.facilitator) {
           const nameContainer = document.getElementById("facilitatorName");
-          if (c.facilitatorUrl && c.facilitatorUrl.startsWith("http")) {
-            nameContainer.innerHTML = `Facilitator:<a href="${c.facilitatorUrl}" target="_blank" class="facilitator-link">${c.facilitator}</a>`;
+          const labelPrefix = `${c.facilitatorTitle}: `;
+          nameContainer.innerHTML = "";
+
+          nameContainer.appendChild(document.createTextNode(labelPrefix));
+
+          if (c.facilitatorUrl && /^https?:\/\//i.test(c.facilitatorUrl)) {
+            const link = document.createElement("a");
+            link.href = c.facilitatorUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "facilitator-link";
+            link.textContent = c.facilitator;
+            nameContainer.appendChild(link);
           } else {
-            nameContainer.textContent = `Facilitator: ${c.facilitator}`;
+            nameContainer.appendChild(document.createTextNode(c.facilitator));
           }
 
           const waBtn = document.getElementById("facilitatorWALink");
           if (c.whatsapp) {
-            const msg = encodeURIComponent(`Hi ${c.facilitator}, I registered for ${c.title}.`);
+            const msg = encodeURIComponent(`Hi ${c.facilitator}, I registered for ${c.title || "this course"}.`);
             waBtn.href = `https://wa.me/${c.whatsapp}?text=${msg}`;
             waBtn.style.display = "inline-flex";
           } else {
             waBtn.style.display = "none";
           }
+
           document.getElementById("facilitatorItem").style.display = "flex";
+        } else {
+          document.getElementById("facilitatorItem").style.display = "none";
         }
 
-        if (c.overview && c.overview !== "-") {
+        // 5. Organized By + Organizer Email link + Logo
+        renderOrganizer(c.organizedBy, c.organizerEmail);
+
+        if (c.logoId) {
+          const logoEl = document.getElementById("organizerLogo");
+          logoEl.src = `https://lh3.googleusercontent.com/d/${c.logoId}`;
+          if (c.organizedBy) logoEl.alt = `${c.organizedBy} Logo`;
+        }
+
+        // 6. Overview
+        if (c.overview) {
           document.getElementById("courseOverview").textContent = c.overview;
           document.getElementById("overviewSection").style.display = "block";
+        } else {
+          document.getElementById("overviewSection").style.display = "none";
         }
 
-        if (c.imageId && c.imageId !== "-" && c.imageId.toLowerCase() !== "undefined") {
+        // 7. Hero Banner
+        if (c.imageId) {
           heroBanner.src = `https://lh3.googleusercontent.com/d/${c.imageId}`;
           heroCard.style.display = "block";
         } else {
           heroCard.style.display = "none";
         }
 
-        if (c.logoId && c.logoId !== "-") {
-          document.getElementById("organizerLogo").src = `https://lh3.googleusercontent.com/d/${c.logoId}`;
-        }
-
-        // 2. Populate Registered Learners List
-        const names = data.learners || [];
-        document.getElementById('learnersCount').textContent = `Learners (${names.length})`;
+        // 8. Registered Learners List
+        const names = Array.isArray(data.learners) ? data.learners : [];
+        document.getElementById("learnersCount").textContent = `Learners (${names.length})`;
 
         if (names.length > 0) {
           dropdownLearnersContainer.innerHTML = names.map(name => `
             <li class="dropdown-learner-item">
               <i data-lucide="user-check" size="14"></i>
-              <span>${name}</span>
+              <span>${String(name)}</span>
             </li>
-          `).join('');
+          `).join("");
 
           if (!dropdownListenerAttached) {
-            learnersDropdown.addEventListener('toggle', () => {
-              dropdownLearnersContainer.style.display = learnersDropdown.open ? 'flex' : 'none';
+            learnersDropdown.addEventListener("toggle", () => {
+              dropdownLearnersContainer.style.display = learnersDropdown.open ? "flex" : "none";
             });
             dropdownListenerAttached = true;
           }
           lucide.createIcons();
         } else {
-          dropdownLearnersContainer.style.display = 'none';
+          dropdownLearnersContainer.innerHTML = "";
+          dropdownLearnersContainer.style.display = "none";
         }
 
       } catch (e) {
@@ -811,90 +946,90 @@
 
     loadPageData();
 
-    batchCodeInput.addEventListener('input', () => {
+    batchCodeInput.addEventListener("input", () => {
       const enteredCode = batchCodeInput.value.trim();
-      batchCodeInput.classList.remove('is-invalid');
+      batchCodeInput.classList.remove("is-invalid");
       openModalBtn.disabled = enteredCode.length < 4;
     });
 
     function showToast(message) {
       toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2500);
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
     }
 
     function showFormError(msg) {
       formErrorMsg.textContent = msg;
-      formErrorMsg.style.display = 'block';
+      formErrorMsg.style.display = "block";
     }
 
     function clearFormError() {
-      formErrorMsg.textContent = '';
-      formErrorMsg.style.display = 'none';
+      formErrorMsg.textContent = "";
+      formErrorMsg.style.display = "none";
     }
 
-    openModalBtn.addEventListener('click', () => {
+    openModalBtn.addEventListener("click", () => {
       if (!openModalBtn.disabled) {
         clearFormError();
-        modalOverlay.classList.add('open');
+        modalOverlay.classList.add("open");
       }
     });
-    
-    closeModalBtn.addEventListener('click', () => modalOverlay.classList.remove('open'));
-    
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+
+    closeModalBtn.addEventListener("click", () => modalOverlay.classList.remove("open"));
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove("open");
     });
 
-    bookingForm.addEventListener('submit', async (e) => {
+    bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearFormError();
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Verifying...';
+      submitBtn.textContent = "Verifying...";
 
       const payload = {
-        name: document.getElementById('nameInput').value.trim(),
-        email: document.getElementById('emailInput').value.trim(),
+        name: document.getElementById("nameInput").value.trim(),
+        email: document.getElementById("emailInput").value.trim(),
         batchCode: batchCodeInput.value.trim().toUpperCase()
       };
 
       try {
         const response = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
 
         const result = await response.json();
 
-        if (result.status === 'success') {
-          modalOverlay.classList.remove('open');
+        if (result.status === "success") {
+          modalOverlay.classList.remove("open");
           bookingForm.reset();
-          batchCodeInput.value = '';
+          batchCodeInput.value = "";
           openModalBtn.disabled = true;
-          ackModalOverlay.classList.add('open');
+          ackModalOverlay.classList.add("open");
           setTimeout(loadPageData, 1000);
         } else {
           showFormError(result.message || "Invalid Batch Code. Please check and try again.");
-          batchCodeInput.classList.add('is-invalid');
+          batchCodeInput.classList.add("is-invalid");
         }
       } catch (error) {
         showFormError("Network error while verifying registration. Please try again.");
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Registration';
+        submitBtn.textContent = "Confirm Registration";
       }
     });
 
-    ackOkBtn.addEventListener('click', () => {
-      ackModalOverlay.classList.remove('open');
+    ackOkBtn.addEventListener("click", () => {
+      ackModalOverlay.classList.remove("open");
     });
 
-    shareBtn.addEventListener('click', async () => {
+    shareBtn.addEventListener("click", async () => {
       const shareData = {
-        title: document.getElementById('courseTitle').textContent,
-        text: document.getElementById('courseOverview').textContent,
+        title: document.getElementById("courseTitle").textContent,
+        text: document.getElementById("courseOverview").textContent,
         url: window.location.href,
       };
 
@@ -902,7 +1037,7 @@
         try { await navigator.share(shareData); } catch (err) {}
       } else {
         navigator.clipboard.writeText(window.location.href);
-        showToast('Link copied to clipboard!');
+        showToast("Link copied to clipboard!");
       }
     });
   </script>
