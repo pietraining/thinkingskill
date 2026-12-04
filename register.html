@@ -198,6 +198,22 @@
     }
     .wa-btn:hover { opacity: 0.9; }
 
+    .mail-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background-color: var(--steel-blue);
+      color: #ffffff;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 8px;
+      transition: background-color 0.2s;
+    }
+    .mail-contact-btn:hover { background-color: var(--steel-blue-hover); }
+
     /* Organizer Card */
     .organizer-card {
       background-color: #f8fafc;
@@ -589,13 +605,16 @@
               <span id="eventDateTime"></span>
             </div>
 
-            <!-- Dynamic Facilitator Title & Name + WhatsApp Row -->
+            <!-- Dynamic Facilitator Title & Name + WhatsApp/Email Contact Row -->
             <div class="meta-item" id="facilitatorItem" style="display: none;">
               <i data-lucide="user" size="18"></i>
               <div style="display: flex; align-items: center; flex-wrap: wrap;">
                 <span id="facilitatorName"></span>
-                <a href="#" id="facilitatorWALink" target="_blank" rel="noopener noreferrer" class="wa-btn">
+                <a href="#" id="facilitatorWALink" target="_blank" rel="noopener noreferrer" class="wa-btn" style="display: none;">
                   💬 WhatsApp
+                </a>
+                <a href="#" id="facilitatorMailLink" class="mail-contact-btn" style="display: none;">
+                  ✉️ Email
                 </a>
               </div>
             </div>
@@ -750,7 +769,9 @@
       const hasOnlineLink = Boolean(raw.hasOnlineLink || meetLink);
       const facilitatorTitle = cleanVal(raw.facilitatorTitle || raw["Facilitator Title"]) || "Facilitator";
       const facilitator = cleanVal(raw.facilitator || raw.facilitatorName || raw["Facilitator Name"]);
-      const whatsapp = cleanVal(raw.whatsapp || raw.facilitatorWhatsApp || raw["Facilitator WhatsApp"]).replace(/[^\d]/g, "");
+      const rawFacilitatorContact = cleanVal(
+        raw.facilitatorContact || raw.whatsapp || raw.facilitatorWhatsApp || raw["Facilitator WhatsApp"]
+      );
       const overview = cleanVal(raw.overview || raw["Overview"]);
       const imageId = cleanVal(raw.imageId || raw.courseImageId || raw["Course Image ID"]);
       const logoId = cleanVal(raw.logoId || raw.logoImageId || raw["Logo Image ID"]);
@@ -768,7 +789,7 @@
         hasOnlineLink,
         facilitatorTitle,
         facilitator,
-        whatsapp,
+        facilitatorContact: rawFacilitatorContact,
         overview,
         imageId,
         logoId,
@@ -841,6 +862,33 @@
       document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
     }
 
+    function renderFacilitatorContact(contactValue, facilitatorName, courseTitle) {
+      const waBtn = document.getElementById("facilitatorWALink");
+      const mailBtn = document.getElementById("facilitatorMailLink");
+      const raw = cleanVal(contactValue);
+
+      waBtn.style.display = "none";
+      mailBtn.style.display = "none";
+
+      if (!raw) return;
+
+      if (raw.includes("@")) {
+        const subject = encodeURIComponent(`Query: ${courseTitle || "Course Registration"}`);
+        const body = encodeURIComponent(`Hi ${facilitatorName || "Facilitator"},\n\nRegarding ${courseTitle || "this course"}:`);
+        mailBtn.href = `mailto:${encodeURIComponent(raw)}?subject=${subject}&body=${body}`;
+        mailBtn.title = `Email ${facilitatorName || "Facilitator"} (${raw})`;
+        mailBtn.style.display = "inline-flex";
+      } else {
+        const digits = raw.replace(/[^\d]/g, "");
+        if (digits) {
+          const msg = encodeURIComponent(`Hi ${facilitatorName || "Facilitator"}, I registered for ${courseTitle || "this course"}.`);
+          waBtn.href = `https://wa.me/${digits}?text=${msg}`;
+          waBtn.title = `WhatsApp ${facilitatorName || "Facilitator"}`;
+          waBtn.style.display = "inline-flex";
+        }
+      }
+    }
+
     async function loadPageData() {
       try {
         const res = await fetch(APPS_SCRIPT_URL, { cache: "no-store" });
@@ -875,7 +923,7 @@
           document.getElementById("locationItem").style.display = "none";
         }
 
-        // 4. Facilitator Title + Facilitator Name + WhatsApp
+        // 4. Facilitator Title + Facilitator Name + WhatsApp/Email Contact
         if (c.facilitator) {
           const nameContainer = document.getElementById("facilitatorName");
           nameContainer.innerHTML = "";
@@ -893,15 +941,7 @@
             nameContainer.appendChild(document.createTextNode(c.facilitator));
           }
 
-          const waBtn = document.getElementById("facilitatorWALink");
-          if (c.whatsapp) {
-            const msg = encodeURIComponent(`Hi ${c.facilitator}, I registered for ${c.title || "this course"}.`);
-            waBtn.href = `https://wa.me/${c.whatsapp}?text=${msg}`;
-            waBtn.style.display = "inline-flex";
-          } else {
-            waBtn.style.display = "none";
-          }
-
+          renderFacilitatorContact(c.facilitatorContact, c.facilitator, c.title);
           document.getElementById("facilitatorItem").style.display = "flex";
         } else {
           document.getElementById("facilitatorItem").style.display = "none";
