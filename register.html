@@ -601,7 +601,7 @@
             </div>
           </div>
 
-          <!-- Organizer Card with Dynamic Organization Name & Email Link -->
+          <!-- Organizer Card with Dynamic Organization Name & Email/Website Link -->
           <div class="organizer-card">
             <div class="organizer-header">
               <div class="organizer-left">
@@ -778,7 +778,6 @@
     }
 
     function pickFirstActiveCourse(data) {
-      // 1. Check list/array sources first and pick ONLY the 1st matching Status === "Active"
       const listSources = [data.courses, data.rows, data.data].filter(Array.isArray);
       for (const arr of listSources) {
         const normalized = arr.map(normalizeCourseRow).filter(Boolean);
@@ -786,7 +785,6 @@
         if (activeMatch) return activeMatch;
       }
 
-      // 2. Check single `data.course` object (or array)
       if (data.course && typeof data.course === "object") {
         if (Array.isArray(data.course)) {
           const activeMatch = data.course.map(normalizeCourseRow).filter(Boolean)
@@ -794,7 +792,6 @@
           if (activeMatch) return activeMatch;
         } else {
           const single = normalizeCourseRow(data.course);
-          // Accept if Status is "Active", or if Status wasn't included in legacy single-course payload
           if (single && (single.status.toLowerCase() === "active" || single.status === "")) {
             return single;
           }
@@ -804,45 +801,45 @@
       return null;
     }
 
-function buildOrganizerHref(contactValue) {
-  const val = cleanVal(contactValue);
-  if (!val) return "";
+    function buildOrganizerHref(contactValue) {
+      const val = cleanVal(contactValue);
+      if (!val) return "";
 
-  if (val.includes("@")) {
-    return `mailto:${encodeURIComponent(val)}`;
-  }
+      if (val.includes("@")) {
+        return `mailto:${encodeURIComponent(val)}`;
+      }
 
-  return /^https?:\/\//i.test(val) ? val : `https://${val}`;
-}
-
-function renderOrganizer(organizedBy, organizerEmail) {
-  const displayOrg = organizedBy || "Organizer";
-  const href = buildOrganizerHref(organizerEmail);
-  organizerNameContainer.innerHTML = "";
-
-  if (href) {
-    const isMail = href.toLowerCase().startsWith("mailto:");
-    const anchor = document.createElement("a");
-    anchor.href = href;
-    anchor.className = "organizer-link";
-    anchor.title = isMail
-      ? `Email ${displayOrg} (${organizerEmail})`
-      : `Visit ${displayOrg} (${href})`;
-    anchor.textContent = displayOrg;
-
-    if (!isMail) {
-      anchor.target = "_blank";
-      anchor.rel = "noopener noreferrer";
+      return /^https?:\/\//i.test(val) ? val : `https://${val}`;
     }
 
-    organizerNameContainer.appendChild(anchor);
-  } else {
-    organizerNameContainer.textContent = displayOrg;
-  }
+    function renderOrganizer(organizedBy, organizerEmail) {
+      const displayOrg = organizedBy || "Organizer";
+      const href = buildOrganizerHref(organizerEmail);
+      organizerNameContainer.innerHTML = "";
 
-  document.title = organizedBy ? `Event Registration | ${organizedBy}` : "Event Registration";
-  document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
-}
+      if (href) {
+        const isMail = href.toLowerCase().startsWith("mailto:");
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.className = "organizer-link";
+        anchor.title = isMail
+          ? `Email ${displayOrg} (${organizerEmail})`
+          : `Visit ${displayOrg} (${href})`;
+        anchor.textContent = displayOrg;
+
+        if (!isMail) {
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+        }
+
+        organizerNameContainer.appendChild(anchor);
+      } else {
+        organizerNameContainer.textContent = displayOrg;
+      }
+
+      document.title = organizedBy ? `Event Registration | ${organizedBy}` : "Event Registration";
+      document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
+    }
 
     async function loadPageData() {
       try {
@@ -910,7 +907,7 @@ function renderOrganizer(organizedBy, organizerEmail) {
           document.getElementById("facilitatorItem").style.display = "none";
         }
 
-        // 5. Organized By + Organizer Email link + Logo
+        // 5. Organized By + Organizer Email/Website link + Logo
         renderOrganizer(c.organizedBy, c.organizerEmail);
 
         if (c.logoId) {
