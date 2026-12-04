@@ -804,24 +804,45 @@
       return null;
     }
 
-    function renderOrganizer(organizedBy, organizerEmail) {
-      const displayOrg = organizedBy || "Organizer";
-      organizerNameContainer.innerHTML = "";
+function buildOrganizerHref(contactValue) {
+  const val = cleanVal(contactValue);
+  if (!val) return "";
 
-      if (organizerEmail) {
-        const anchor = document.createElement("a");
-        anchor.href = `mailto:${encodeURIComponent(organizerEmail)}`;
-        anchor.className = "organizer-link";
-        anchor.title = `Email ${displayOrg} (${organizerEmail})`;
-        anchor.textContent = displayOrg;
-        organizerNameContainer.appendChild(anchor);
-      } else {
-        organizerNameContainer.textContent = displayOrg;
-      }
+  if (val.includes("@")) {
+    return `mailto:${encodeURIComponent(val)}`;
+  }
 
-      document.title = organizedBy ? `Event Registration | ${organizedBy}` : "Event Registration";
-      document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
+  return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+}
+
+function renderOrganizer(organizedBy, organizerEmail) {
+  const displayOrg = organizedBy || "Organizer";
+  const href = buildOrganizerHref(organizerEmail);
+  organizerNameContainer.innerHTML = "";
+
+  if (href) {
+    const isMail = href.toLowerCase().startsWith("mailto:");
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.className = "organizer-link";
+    anchor.title = isMail
+      ? `Email ${displayOrg} (${organizerEmail})`
+      : `Visit ${displayOrg} (${href})`;
+    anchor.textContent = displayOrg;
+
+    if (!isMail) {
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
     }
+
+    organizerNameContainer.appendChild(anchor);
+  } else {
+    organizerNameContainer.textContent = displayOrg;
+  }
+
+  document.title = organizedBy ? `Event Registration | ${organizedBy}` : "Event Registration";
+  document.getElementById("backLabel").textContent = organizedBy ? `Back to ${organizedBy}` : "Back";
+}
 
     async function loadPageData() {
       try {
