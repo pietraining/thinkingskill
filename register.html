@@ -324,7 +324,7 @@
     .divider { height: 1px; background-color: var(--border); margin: 20px 0; }
     .overview-section { display: none; }
     .section-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--brand-navy); }
-    .overview-text { color: #475569; font-size: 14px; line-height: 1.6; }
+    .overview-text { color: #475569; font-size: 14px; line-height: 1.6; white-space: pre-line; }
 
     /* BOTTOM BAR */
     .bottom-bar {
@@ -607,7 +607,7 @@
               <div class="organizer-left">
                 <img
                   id="organizerLogo"
-                  src="https://lh3.googleusercontent.com/d/1IBGBjphVdRvG1VkRRVxAXC4WrBj6egAg"
+                  src="https://lh3.googleusercontent.com/d/1UrPIIruls9kcuC"
                   alt="Organizer Logo"
                   class="organizer-logo"
                 />
@@ -737,10 +737,6 @@
       return (str === "-" || str.toLowerCase() === "undefined" || str.toLowerCase() === "null") ? "" : str;
     }
 
-    /**
-     * Normalizes a course record from either camelCase or exact Sheet column names,
-     * then selects ONLY the 1st matching row where Status === "Active".
-     */
     function normalizeCourseRow(raw) {
       if (!raw || typeof raw !== "object") return null;
 
@@ -782,23 +778,30 @@
     }
 
     function pickFirstActiveCourse(data) {
-      const candidates = [];
+      // 1. Check list/array sources first and pick ONLY the 1st matching Status === "Active"
+      const listSources = [data.courses, data.rows, data.data].filter(Array.isArray);
+      for (const arr of listSources) {
+        const normalized = arr.map(normalizeCourseRow).filter(Boolean);
+        const activeMatch = normalized.find(row => row.status.toLowerCase() === "active");
+        if (activeMatch) return activeMatch;
+      }
 
-      if (Array.isArray(data.courses)) candidates.push(...data.courses);
-      if (Array.isArray(data.rows)) candidates.push(...data.rows);
-      if (Array.isArray(data.data)) candidates.push(...data.data);
+      // 2. Check single `data.course` object (or array)
       if (data.course && typeof data.course === "object") {
         if (Array.isArray(data.course)) {
-          candidates.push(...data.course);
+          const activeMatch = data.course.map(normalizeCourseRow).filter(Boolean)
+            .find(row => row.status.toLowerCase() === "active");
+          if (activeMatch) return activeMatch;
         } else {
-          candidates.push(data.course);
+          const single = normalizeCourseRow(data.course);
+          // Accept if Status is "Active", or if Status wasn't included in legacy single-course payload
+          if (single && (single.status.toLowerCase() === "active" || single.status === "")) {
+            return single;
+          }
         }
       }
 
-      const normalized = candidates.map(normalizeCourseRow).filter(Boolean);
-
-      // Pick ONLY the 1st row where Status === "Active" (case-insensitive)
-      return normalized.find(row => row.status.toLowerCase() === "active") || null;
+      return null;
     }
 
     function renderOrganizer(organizedBy, organizerEmail) {
@@ -857,10 +860,8 @@
         // 4. Facilitator Title + Facilitator Name + WhatsApp
         if (c.facilitator) {
           const nameContainer = document.getElementById("facilitatorName");
-          const labelPrefix = `${c.facilitatorTitle}: `;
           nameContainer.innerHTML = "";
-
-          nameContainer.appendChild(document.createTextNode(labelPrefix));
+          nameContainer.appendChild(document.createTextNode(`${c.facilitatorTitle}: `));
 
           if (c.facilitatorUrl && /^https?:\/\//i.test(c.facilitatorUrl)) {
             const link = document.createElement("a");
